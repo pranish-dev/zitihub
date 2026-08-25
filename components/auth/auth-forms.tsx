@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import {
   registerAction,
   forgotPasswordAction,
+  resetPasswordAction,
 } from "@/server/actions/auth";
 import { signInAction } from "@/server/actions/signin";
 import { Button } from "@/components/ui/button";
@@ -156,9 +157,8 @@ export function ForgotPasswordForm() {
   if (state?.ok) {
     return (
       <p className="rounded-md border border-success/40 bg-success/10 p-4 text-sm leading-relaxed">
-        If an account exists for that email, a password reset link has been
-        created. Check your inbox (email delivery must be configured by the
-        administrator).
+        If an account exists for that email, a password reset link is on its
+        way. Check your inbox — the link expires in 1 hour.
       </p>
     );
   }
@@ -171,6 +171,54 @@ export function ForgotPasswordForm() {
       </div>
       <ErrorBox message={state?.error} />
       <Pending label="Send reset link" />
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ token }: { token: string }) {
+  const [state, action] = React.useActionState(resetPasswordAction, undefined);
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (state?.ok) {
+      const t = setTimeout(() => router.push("/login?reset=1"), 1500);
+      return () => clearTimeout(t);
+    }
+  }, [state?.ok, router]);
+
+  if (!token) {
+    return (
+      <p className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm">
+        This link is missing its reset token. Request a new one from{" "}
+        <a href="/forgot-password" className="text-primary hover:underline">
+          Forgot password
+        </a>
+        .
+      </p>
+    );
+  }
+
+  if (state?.ok) {
+    return (
+      <p className="rounded-md border border-success/40 bg-success/10 p-4 text-sm leading-relaxed">
+        Password updated. Redirecting you to log in…
+      </p>
+    );
+  }
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="token" value={token} />
+      <div>
+        <Label htmlFor="rp-password">New password</Label>
+        <Input id="rp-password" name="password" type="password" required minLength={10} autoComplete="new-password" />
+      </div>
+      <div>
+        <Label htmlFor="rp-confirm">Confirm new password</Label>
+        <Input id="rp-confirm" name="confirmPassword" type="password" required autoComplete="new-password" />
+      </div>
+      <ErrorBox message={state?.error} />
+      <Pending label="Set new password" />
     </form>
   );
 }

@@ -5,12 +5,13 @@ import { Badge, ChannelBadge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminOverview() {
-  const [users, maintainers, roms, pending, reports, downloads] = await Promise.all([
+  const [users, maintainers, roms, pending, reports, messages, downloads] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { role: { in: ["MAINTAINER", "ADMIN"] } } }),
     db.rom.count(),
     db.rom.count({ where: { status: "SUBMITTED" } }),
     db.report.count({ where: { status: "OPEN" } }),
+    db.contactMessage.count({ where: { isResolved: false } }),
     db.downloadEvent.count(),
   ]);
 
@@ -34,6 +35,7 @@ export default async function AdminOverview() {
     { label: "ROMs", value: roms },
     { label: "Pending submissions", value: pending, href: "/admin/roms?status=SUBMITTED", alert: pending > 0 },
     { label: "Open reports", value: reports, href: "/admin/reports", alert: reports > 0 },
+    { label: "Messages", value: messages, href: "/admin/messages", alert: messages > 0 },
     { label: "Tracked downloads", value: downloads },
   ];
 

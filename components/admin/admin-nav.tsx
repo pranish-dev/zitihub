@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/roms", label: "ROM review" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/messages", label: "Messages" },
 ];
 
 export function AdminNav() {

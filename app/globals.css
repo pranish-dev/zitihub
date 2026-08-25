@@ -155,10 +155,35 @@ body {
 /* Subtle entrance for cards/sections */
 @media (prefers-reduced-motion: no-preference) {
   .fade-up { animation: fadeUp 0.35s ease both; }
+
+  /* Route-change loader */
+  .loader-ring { animation: loaderSpin 0.9s cubic-bezier(0.6, 0.15, 0.4, 0.85) infinite; }
+  .loader-glow { animation: loaderGlow 1.8s ease-in-out infinite; }
+  .shimmer {
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--foreground) 7%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    animation: shimmerSlide 1.5s linear infinite;
+  }
 }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes loaderSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes loaderGlow {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.12); }
+}
+@keyframes shimmerSlide {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
 }
 
 /* Adaptive page shell: full width on small screens, then scales with the

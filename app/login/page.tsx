@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string; registered?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; registered?: string; reset?: string }>;
 }) {
   const sp = await searchParams;
 
@@ -25,6 +25,12 @@ export default async function LoginPage({
         <p className="mt-4 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">
           Account created! You can log in now — an admin still needs to approve
           your maintainer access before you can publish ROMs.
+        </p>
+      )}
+
+      {sp.reset && (
+        <p className="mt-4 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">
+          Password updated. Log in with your new password.
         </p>
       )}
 

@@ -159,6 +159,30 @@ export async function toggleSuspendUserAction(formData: FormData): Promise<void>
   revalidatePath("/admin/users");
 }
 
+export async function resolveContactMessageAction(formData: FormData): Promise<void> {
+  if (await guard()) return;
+  const id = String(formData.get("id") ?? "");
+  if (!cuid.safeParse(id).success) return;
+  const current = await db.contactMessage.findUnique({
+    where: { id },
+    select: { isResolved: true },
+  });
+  if (!current) return;
+  await db.contactMessage.update({
+    where: { id },
+    data: { isResolved: !current.isResolved },
+  });
+  revalidatePath("/admin/messages");
+}
+
+export async function deleteContactMessageAction(formData: FormData): Promise<void> {
+  if (await guard()) return;
+  const id = String(formData.get("id") ?? "");
+  if (!cuid.safeParse(id).success) return;
+  await db.contactMessage.delete({ where: { id } });
+  revalidatePath("/admin/messages");
+}
+
 export async function resolveReportAction(formData: FormData): Promise<void> {
   if (await guard()) return;
   const reportId = String(formData.get("reportId") ?? "");
