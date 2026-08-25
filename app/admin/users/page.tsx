@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   setUserBadgeAction,
+  setUserRoleAction,
   toggleSuspendUserAction,
 } from "@/server/actions/admin";
 import { formatDate, BADGE_LABELS } from "@/lib/utils";
@@ -38,7 +39,7 @@ export default async function AdminUsersPage() {
                 </Link>
                 <span className="text-sm text-muted-foreground">@{user.username}</span>
                 <Badge tone={user.role === "ADMIN" ? "default" : user.role === "MAINTAINER" ? "info" : "outline"}>
-                  {user.role}
+                  {user.role === "USER" ? "Pending approval" : user.role}
                 </Badge>
                 {user.isSuspended && <Badge tone="danger">Suspended</Badge>}
               </div>
@@ -49,6 +50,24 @@ export default async function AdminUsersPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {user.role !== "ADMIN" && (
+                <form action={setUserRoleAction} className="flex items-center gap-1.5">
+                  <input type="hidden" name="userId" value={user.id} />
+                  <select
+                    name="role"
+                    defaultValue={user.role}
+                    aria-label={`Role for ${user.displayName}`}
+                    className="h-8 rounded-md border bg-background px-2 text-xs"
+                  >
+                    <option value="USER">Pending (user)</option>
+                    <option value="MAINTAINER">Maintainer</option>
+                  </select>
+                  <button type="submit" className="cursor-pointer rounded-md border px-2.5 py-1 text-xs hover:bg-secondary">
+                    Set role
+                  </button>
+                </form>
+              )}
+
               <form action={setUserBadgeAction} className="flex items-center gap-1.5">
                 <input type="hidden" name="userId" value={user.id} />
                 <select

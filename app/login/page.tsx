@@ -23,7 +23,8 @@ export default async function LoginPage({
 
       {sp.registered && (
         <p className="mt-4 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">
-          Account created! You can log in now.
+          Account created! You can log in now — an admin still needs to approve
+          your maintainer access before you can publish ROMs.
         </p>
       )}
 

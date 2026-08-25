@@ -75,12 +75,14 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
           <ThemeToggle />
           {user ? (
             <>
-              <Link
-                href="/maintainer"
-                className="hidden items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-secondary sm:inline-flex"
-              >
-                <LayoutDashboard className="size-4" /> Dashboard
-              </Link>
+              {user.role !== "USER" && (
+                <Link
+                  href="/maintainer"
+                  className="hidden items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-secondary sm:inline-flex"
+                >
+                  <LayoutDashboard className="size-4" /> Dashboard
+                </Link>
+              )}
               {user.role === "ADMIN" && (
                 <Link
                   href="/admin"
@@ -144,9 +146,11 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
           <div className="mt-2 flex flex-col gap-2 border-t pt-3">
             {user ? (
               <>
-                <Link href="/maintainer" className="rounded-md px-3 py-2 text-sm hover:bg-secondary">
-                  Dashboard
-                </Link>
+                {user.role !== "USER" && (
+                  <Link href="/maintainer" className="rounded-md px-3 py-2 text-sm hover:bg-secondary">
+                    Dashboard
+                  </Link>
+                )}
                 {user.role === "ADMIN" && (
                   <Link href="/admin" className="rounded-md px-3 py-2 text-sm hover:bg-secondary">
                     Admin panel

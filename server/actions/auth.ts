@@ -84,7 +84,9 @@ export async function registerAction(
       telegram: data.telegram || null,
       discord: data.discord || null,
       bio: data.bio || null,
-      role: "MAINTAINER",
+      // New accounts start as regular users — an admin must promote them to
+      // MAINTAINER (/admin/users) before they can publish ROMs.
+      role: "USER",
     },
   });
 

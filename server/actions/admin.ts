@@ -125,6 +125,20 @@ export async function setUserBadgeAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/users");
 }
 
+export async function setUserRoleAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminApi().catch(() => null);
+  if (!admin) return;
+  const userId = String(formData.get("userId") ?? "");
+  const role = z.enum(["USER", "MAINTAINER"]).safeParse(formData.get("role"));
+  if (!cuid.safeParse(userId).success || !role.success) return;
+  // Never let an admin change their own role — prevents accidental lockout.
+  if (userId === admin.id) return;
+  await db.user.update({ where: { id: userId }, data: { role: role.data } });
+  const u = await db.user.findUnique({ where: { id: userId }, select: { username: true } });
+  if (u) revalidatePath(`/maintainers/${u.username}`);
+  revalidatePath("/admin/users");
+}
+
 export async function toggleSuspendUserAction(formData: FormData): Promise<void> {
   const admin = await requireAdminApi().catch(() => null);
   if (!admin) return;
