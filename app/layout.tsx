@@ -8,6 +8,10 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { NoticeBar } from "@/components/site/notice-bar";
 import { ThemeScript } from "@/components/site/theme-toggle";
 
+// Every route is session-aware (SiteHeader in this layout) and reads live data
+// from Postgres. Render on demand so builds never touch the database.
+export const dynamic = "force-dynamic";
+
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
