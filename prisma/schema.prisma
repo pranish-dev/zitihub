@@ -1,0 +1,409 @@
+// ZitiROM — Custom ROM hub for OnePlus Nord CE 3 5G (ziti)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────── Enums ──────────────────────────────
+
+enum Role {
+  USER
+  MAINTAINER
+  ADMIN
+}
+
+enum RomStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  PUBLISHED
+  REJECTED
+}
+
+enum RomChannel {
+  STABLE
+  BETA
+  UNOFFICIAL
+  EXPERIMENTAL
+  DISCONTINUED
+}
+
+enum RomType {
+  AOSP
+  LINEAGE_BASED
+  PIXEL_BASED
+  HYPEROS_BASED
+  ONEUI_BASED
+  OTHER
+}
+
+enum ReleaseType {
+  STABLE
+  BETA
+  EXPERIMENTAL
+  UNOFFICIAL
+}
+
+enum IssueSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueStatus {
+  OPEN
+  FIXED
+  WONT_FIX
+}
+
+enum GuideSectionType {
+  PREREQUISITES
+  BACKUP
+  BOOTLOADER
+  FIRMWARE
+  RECOVERY
+  INSTALLATION
+  FIRST_BOOT
+  POST_INSTALL
+  TROUBLESHOOTING
+  OPTIONAL
+  WARNING
+}
+
+enum ReportReason {
+  BROKEN_DOWNLOAD
+  INCORRECT_INFO
+  FAKE_MAINTAINER
+  MALICIOUS_FILE
+  OUTDATED_ROM
+  INCORRECT_GUIDE
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+enum MaintainerBadge {
+  COMMUNITY_MAINTAINER
+  VERIFIED_MAINTAINER
+  OFFICIAL_PROJECT
+  UNOFFICIAL_BUILD
+}
+
+// ────────────────────────────── Models ─────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  passwordHash  String
+  displayName   String
+  bio           String?
+  website       String?
+  github        String?
+  telegram      String?
+  discord       String?
+  avatarUrl     String?
+  role          Role      @default(MAINTAINER)
+  badge         MaintainerBadge @default(COMMUNITY_MAINTAINER)
+  isSuspended   Boolean   @default(false)
+  suspendReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  roms        Rom[]
+  comments    Comment[]
+  reports     Report[]       @relation("ReportReporter")
+  sessions    AuthSession[]
+  resetTokens PasswordResetToken[]
+
+  @@index([username])
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Device {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  manufacturer String
+  codename    String   @unique
+  modelNumber String?
+  description String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roms Rom[]
+
+  @@index([codename])
+}
+
+model Rom {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  logoUrl     String?
+  shortDescription String
+  description String? // sanitized HTML from markdown
+  featuresMarkdown String?
+
+  deviceId    String
+  maintainerId String
+
+  channel     RomChannel @default(BETA)
+  romType     RomType    @default(AOSP)
+  status      RomStatus  @default(DRAFT)
+
+  androidVersion     String?
+  androidApiLevel    Int?
+  securityPatch      String?
+  buildDate          DateTime?
+
+  requiredFirmware   String?
+  bootloaderState    String?
+  requiredRecovery   String?
+  vendorFirmware     String?
+  gappsRequirement   String?
+  recommendedRecovery String?
+  kernelInfo         String?
+
+  selinuxStatus      String?
+  encryptionStatus   String?
+  otaSupport         String?
+  rootCompatibility  String?
+  integrityInfo      String?
+
+  workingList        Json? // { wifi: true, bluetooth: true, ... custom: [{title, note}] }
+  sourceWebsite      String?
+  sourceCodeUrl      String?
+  sourceRepo         String?
+  issueTracker       String?
+  communityLink      String?
+
+  isVerified   Boolean   @default(false) // admin verified listing
+  isFeatured   Boolean   @default(false)
+  downloadCount Int      @default(0)
+  viewCount    Int       @default(0)
+
+  rejectionReason String?
+
+  seoTitle       String?
+  seoDescription String?
+
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  device     Device          @relation(fields: [deviceId], references: [id])
+  maintainer User            @relation(fields: [maintainerId], references: [id])
+  versions   RomVersion[]
+  screenshots RomScreenshot[]
+  downloadLinks RomDownload[]
+  downloads  DownloadEvent[]
+  guide      FlashingGuide?
+  changelogs Changelog[]
+  knownIssues KnownIssue[]
+  comments   Comment[]
+  reports    Report[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([deviceId])
+  @@index([maintainerId])
+  @@index([androidVersion])
+  @@index([updatedAt])
+}
+
+model RomVersion {
+  id             String      @id @default(cuid())
+  romId          String
+  version        String
+  releaseType    ReleaseType @default(STABLE)
+  androidVersion String?
+  securityPatch  String?
+  buildDate      DateTime?
+  buildNumber    String?
+  fileSize       String?
+  notes          String? // sanitized markdown/html
+  firmwareRequirement String?
+  recoveryRequirement String?
+  isLatest       Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+
+  rom       Rom           @relation(fields: [romId], references: [id], onDelete: Cascade)
+  downloads RomDownload[]
+
+  @@index([romId])
+}
+
+model RomScreenshot {
+  id        String   @id @default(cuid())
+  romId     String
+  url       String
+  caption   String?
+  width     Int?
+  height    Int?
+  position  Int      @default(0)
+  isCover   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  rom Rom @relation(fields: [romId], references: [id], onDelete: Cascade)
+
+  @@index([romId])
+}
+
+model RomDownload {
+  id         String   @id @default(cuid())
+  romId      String
+  versionId  String
+  fileName   String
+  url        String
+  mirrorUrl  String?
+  sha256     String?
+  md5        String?
+  clickCount Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  rom     Rom        @relation(fields: [romId], references: [id], onDelete: Cascade)
+  version RomVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([romId])
+  @@index([versionId])
+}
+
+model FlashingGuide {
+  id              String  @id @default(cuid())
+  romId           String  @unique
+  generalWarning  String?
+  prerequisitesMarkdown String?
+
+  steps FlashingStep[]
+
+  rom Rom @relation(fields: [romId], references: [id], onDelete: Cascade)
+}
+
+model FlashingStep {
+  id          String           @id @default(cuid())
+  guideId     String
+  section     GuideSectionType @default(INSTALLATION)
+  stepNumber  Int
+  title       String
+  description String?
+  command     String?
+  imageUrl    String?
+  warning     String?
+  note        String?
+
+  guide FlashingGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@unique([guideId, stepNumber])
+}
+
+model Changelog {
+  id        String   @id @default(cuid())
+  romId     String
+  version   String
+  date      DateTime @default(now())
+  bodyMarkdown String // sanitized on render
+
+  rom Rom @relation(fields: [romId], references: [id], onDelete: Cascade)
+
+  @@index([romId])
+}
+
+model KnownIssue {
+  id        String        @id @default(cuid())
+  romId     String
+  title     String
+  description String?
+  severity  IssueSeverity @default(MEDIUM)
+  status    IssueStatus   @default(OPEN)
+
+  rom Rom @relation(fields: [romId], references: [id], onDelete: Cascade)
+
+  @@index([romId])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  romId     String
+  userId    String
+  parentId  String?
+  body      String
+  isHidden  Boolean   @default(false)
+  editedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  rom      Rom       @relation(fields: [romId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent   Comment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentThread")
+
+  @@index([romId])
+}
+
+model Report {
+  id        String       @id @default(cuid())
+  reporterId String?
+  romId     String?
+  commentId String?
+  reason    ReportReason
+  details   String?
+  contactEmail String?
+  status    ReportStatus @default(OPEN)
+  resolutionNote String?
+  createdAt DateTime     @default(now())
+  resolvedAt DateTime?
+
+  rom      Rom?    @relation(fields: [romId], references: [id], onDelete: Cascade)
+  reporter User?   @relation("ReportReporter", fields: [reporterId], references: [id])
+
+  @@index([status])
+}
+
+model DownloadEvent {
+  id        String   @id @default(cuid())
+  romId     String
+  downloadId String?
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  rom Rom @relation(fields: [romId], references: [id], onDelete: Cascade)
+
+  @@index([romId])
+}

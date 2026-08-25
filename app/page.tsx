@@ -1,103 +1,185 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Download, PackageOpen, UsersRound, Layers } from "lucide-react";
+import {
+  getSiteStats,
+  getFeaturedRoms,
+  getRecentlyUpdated,
+  getRecentlyAdded,
+  getPopularRoms,
+  getLatestReleases,
+} from "@/server/queries";
+import { RomCard } from "@/components/rom/rom-card";
+import { Card } from "@/components/ui/card";
+import { Badge, ChannelBadge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { formatDate, formatNumber } from "@/lib/utils";
 
-export default function Home() {
+export default async function HomePage() {
+  const [stats, featured, updated, added, popular, releases] = await Promise.all([
+    getSiteStats(),
+    getFeaturedRoms(3),
+    getRecentlyUpdated(6),
+    getRecentlyAdded(6),
+    getPopularRoms(6),
+    getLatestReleases(5),
+  ]);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_srgb,var(--primary)_18%,transparent),transparent)]"
         />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+        <div className="relative mx-auto shell px-4 py-16 text-center sm:py-24">
+          <Badge tone="secondary" className="mb-4">
+            OnePlus Nord CE 3 5G · codename{" "}
+            <code className="ml-1 rounded bg-secondary px-1">ziti</code>
+          </Badge>
+          <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+            Custom ROMs for{" "}
+            <span className="bg-gradient-to-r from-primary via-[#a78bfa] to-primary bg-clip-text text-transparent">
+              OnePlus Nord CE 3 5G
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+            Discover custom ROMs, releases, screenshots, installation guides, and
+            maintainers for the OnePlus Nord CE 3 5G (ziti).
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <ButtonLink href="/roms" size="lg">
+              Browse ROMs
+            </ButtonLink>
+            <ButtonLink href="/register" size="lg" variant="outline">
+              Become a Maintainer
+            </ButtonLink>
+          </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <dl className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              { label: "ROMs", value: stats.roms, icon: Layers },
+              { label: "Maintainers", value: stats.maintainers, icon: UsersRound },
+              { label: "Releases", value: stats.releases, icon: PackageOpen },
+              { label: "Downloads", value: stats.downloads, icon: Download },
+            ].map(({ label, value, icon: Icon }) => (
+              <div
+                key={label}
+                className="fade-up rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+              >
+                <Icon className="mx-auto mb-2 size-5 text-primary" aria-hidden />
+                <dd className="text-2xl font-semibold">{formatNumber(value)}</dd>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </section>
+
+      <div className="mx-auto shell space-y-14 px-4 py-14">
+        {featured.length > 0 && (
+          <Section title="Featured ROMs" href="/roms">
+            <div className="grid gap-4 md:grid-cols-3">
+              {featured.map((rom) => (
+                <RomCard key={rom.id} rom={rom} />
+              ))}
+            </div>
+          </Section>
+        )}
+
+        {updated.length > 0 && (
+          <Section title="Recently Updated" href="/roms?sort=updated">
+            <RomGrid roms={updated} />
+          </Section>
+        )}
+
+        {added.length > 0 && (
+          <Section title="Recently Added" href="/roms?sort=newest">
+            <RomGrid roms={added} />
+          </Section>
+        )}
+
+        {popular.length > 0 && (
+          <Section title="Popular ROMs" href="/roms?sort=downloads">
+            <RomGrid roms={popular} />
+          </Section>
+        )}
+
+        {releases.length > 0 && (
+          <Section title="Latest Releases">
+            <Card className="divide-y">
+              {releases.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/roms/${rel.rom.slug}`}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 transition-colors hover:bg-secondary/60"
+                >
+                  <div className="min-w-40 flex-1 font-medium">{rel.rom.name}</div>
+                  <Badge tone="secondary">{rel.version}</Badge>
+                  <ChannelBadge channel={rel.releaseType === "STABLE" ? "STABLE" : rel.releaseType} />
+                  <span className="text-sm text-muted-foreground">
+                    Android {rel.androidVersion ?? "?"}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {formatDate(rel.buildDate ?? rel.createdAt)}
+                  </span>
+                </Link>
+              ))}
+            </Card>
+          </Section>
+        )}
+
+        {/* Safety notice */}
+        <Card className="border-warning/40 bg-warning/5 p-5">
+          <p className="text-sm leading-relaxed">
+            <strong>Before you flash:</strong> custom ROM installation can result in
+            data loss or device malfunction. Make a complete backup and verify all
+            device-specific instructions before proceeding. ZitiHub is an information
+            directory only and never hosts ROM files.
+          </p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Section({
+  title,
+  href,
+  children,
+}: {
+  title: string;
+  href?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        {href && (
+          <Link href={href} className="text-sm text-muted-foreground hover:text-primary">
+            View all →
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function RomGrid({ roms }: { roms: Awaited<ReturnType<typeof getRecentlyAdded>> }) {
+  if (roms.length === 0) {
+    return (
+      <Card className="p-10 text-center text-muted-foreground">
+        Nothing here yet — be the first to publish a ROM for ziti!
+      </Card>
+    );
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {roms.map((rom) => (
+        <RomCard key={rom.id} rom={rom} />
+      ))}
     </div>
   );
 }
