@@ -53,7 +53,7 @@ export function RomLogo({
  * and a meta strip.
  */
 export function RomCard({ rom }: { rom: RomCardData }) {
-  const cover = rom.screenshots[0]?.url ?? null;
+  const cover = rom.logoUrl ?? rom.screenshots[0]?.url ?? null;
 
   return (
     <Card className="fade-up group relative flex h-full flex-col overflow-hidden transition-[border-color,transform] hover:-translate-y-0.5 hover:border-primary/50">

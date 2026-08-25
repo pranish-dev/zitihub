@@ -79,39 +79,55 @@ export default async function RomPage({ params }: { params: Promise<{ slug: stri
     <div>
       {/* Header */}
       <div className="border-b bg-gradient-to-b from-primary/[0.06] to-transparent">
-        <div className="mx-auto flex shell flex-col gap-5 px-4 py-10 sm:flex-row sm:items-center">
-          <RomLogo name={rom.name} logoUrl={rom.logoUrl} size={80} />
-          <div className="min-w-0">
-            <h1 className="text-3xl font-bold tracking-tight">{rom.name}</h1>
-            <p className="mt-1 max-w-2xl text-muted-foreground">{rom.shortDescription}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                <Badge tone="secondary">{rom.androidVersion ?? "Android ?"}</Badge>
-              </span>
-              <ChannelBadge channel={rom.channel} />
-              {rom.isVerified && (
-                <Badge tone="info">
-                  <ShieldCheck className="size-3.5" /> Admin verified
-                </Badge>
-              )}
-              {rom.isFeatured && (
-                <Badge tone="warning">
-                  <Star className="size-3.5" /> Featured
-                </Badge>
-              )}
-              <span>Updated {formatDate(rom.updatedAt)}</span>
-              <span className="inline-flex items-center gap-1">
-                <Download className="size-4" /> {formatNumber(rom.downloadCount)} downloads
-              </span>
+        <div className="mx-auto shell px-4 pb-10 pt-6 sm:pt-8">
+          {rom.logoUrl ? (
+            <div className="relative mb-6 aspect-[16/6] w-full overflow-hidden rounded-xl border bg-muted shadow-sm sm:aspect-[21/9]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- external maintainer-hosted URLs */}
+              <img
+                src={rom.logoUrl}
+                alt={`${rom.name} banner`}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             </div>
-          </div>
-          {latest && latest.downloads.length > 0 && (
-            <div className="sm:ml-auto">
-              <ButtonLink href={`/api/download/${latest.downloads[0].id}`} size="lg" prefetch={false}>
-                <Download /> Download {latest.version}
-              </ButtonLink>
+          ) : (
+            <div className="mb-6">
+              <RomLogo name={rom.name} size={80} />
             </div>
           )}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-bold tracking-tight">{rom.name}</h1>
+              <p className="mt-1 max-w-2xl text-muted-foreground">{rom.shortDescription}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <Badge tone="secondary">{rom.androidVersion ?? "Android ?"}</Badge>
+                </span>
+                <ChannelBadge channel={rom.channel} />
+                {rom.isVerified && (
+                  <Badge tone="info">
+                    <ShieldCheck className="size-3.5" /> Admin verified
+                  </Badge>
+                )}
+                {rom.isFeatured && (
+                  <Badge tone="warning">
+                    <Star className="size-3.5" /> Featured
+                  </Badge>
+                )}
+                <span>Updated {formatDate(rom.updatedAt)}</span>
+                <span className="inline-flex items-center gap-1">
+                  <Download className="size-4" /> {formatNumber(rom.downloadCount)} downloads
+                </span>
+              </div>
+            </div>
+            {latest && latest.downloads.length > 0 && (
+              <div className="sm:ml-auto">
+                <ButtonLink href={`/api/download/${latest.downloads[0].id}`} size="lg" prefetch={false}>
+                  <Download /> Download {latest.version}
+                </ButtonLink>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

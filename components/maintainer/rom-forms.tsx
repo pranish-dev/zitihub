@@ -178,7 +178,7 @@ export function RomEditForm({
           <Textarea name="shortDescription" required minLength={10} maxLength={200} rows={2}
             defaultValue={defaults.shortDescription} />
         </Field>
-        <Field label="Banner image URL" hint="Logo/banner shown next to your ROM name. Paste an image URL (imgur, GitHub, etc.). Card covers come from the Screenshots tab.">
+        <Field label="Banner image URL" hint="Shown as the big cover on cards and as the banner at the top of your ROM page. Leave empty to use a cover-flagged screenshot instead.">
           <Input name="logoUrl" type="url" placeholder="https://i.imgur.com/…png" defaultValue={defaults.logoUrl} />
         </Field>
         <Field label="Android version *" hint="Required before submitting for review.">
